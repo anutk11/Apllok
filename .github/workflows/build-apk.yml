@@ -26,9 +26,14 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # "tools" is a removed SDK package and causes sdkmanager to fail.
+          # Install only platform-tools here; required platform/build-tools
+          # are installed explicitly in the next step.
+          packages: platform-tools
 
       - name: Install Android SDK components
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+        run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
 
       - name: Install Gradle 8.7
         run: |
