@@ -60,3 +60,26 @@ jobs:
           path: AppLock-Android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Build lite APK (without accessibility and device admin)
+        run: |
+          cp -r AppLock-Android AppLock-Lite
+          rm -rf AppLock-Lite/app/build AppLock-Lite/build AppLock-Lite/.gradle
+          python3 - <<'PY'
+          import re
+          p = 'AppLock-Lite/app/src/main/AndroidManifest.xml'
+          t = open(p, encoding='utf-8').read()
+          t = re.sub(r'<service\s[^>]*AppLockAccessibilityService.*?</service>', '', t, flags=re.S)
+          t = re.sub(r'<receiver\s[^>]*AppLockDeviceAdminReceiver.*?</receiver>', '', t, flags=re.S)
+          assert 'AppLockAccessibilityService' not in t and 'AppLockDeviceAdminReceiver' not in t
+          open(p, 'w', encoding='utf-8').write(t)
+          PY
+          cd AppLock-Lite && gradle assembleDebug --stacktrace
+
+      - name: Upload lite APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AppLock-lite-debug-apk
+          path: AppLock-Lite/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
